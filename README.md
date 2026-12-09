@@ -1,80 +1,102 @@
-# TrustCredit 可信智能信贷决策研究原型
+# TrustCredit Credit Risk Research Prototype
 
-TrustCredit是一个金融科技课程项目，基于历史信用卡客户数据，研究信用风险预测、模型解释、不确定性量化、成本敏感决策和群体公平性。当前仓库提供数据处理、冻结模型、决策模块、实验结果及研究文档，可在普通CPU环境运行，无需GPU或付费API。
+TrustCredit is a fintech course project that uses historical credit card data to study default prediction, model interpretation, uncertainty, cost-sensitive decisions, and group fairness. The repository includes data processing, frozen models, decision policies, experiment results, and research documentation. The application runs on a standard CPU.
 
-## 当前实现
+## Features
 
-| 模块 | 已实现内容 |
+| Module | Capabilities |
 |---|---|
-| 数据治理 | 原始数据整理、字段规范、数据质量检查、固定分层划分及文件哈希核验 |
-| 特征工程与探索分析 | 19个原始金融特征、6个衍生特征、训练集EDA及图表 |
-| 风险建模 | Logistic Regression、Random Forest、HistGradientBoosting；核心HGB与LR的Sigmoid概率校准及模型持久化 |
-| 模型解释 | Validation上的Permutation Importance，以及基于训练集参考值的单客户特征替换分析 |
-| 不确定性与决策 | Split Conformal预测集合、S0至S3四种策略、成本评价及预设敏感性分析 |
-| 反事实风险改善 | CF0、CF1、CF2 预算约束搜索，双模型检查及 E7/E8 真实样本实验 |
-| 公平性审计 | 性别、年龄、学历和婚姻群体的错误率、三类决策率、支持人数与统计稳定性标记 |
-| 实验复现 | 模型与策略冻结记录、输入输出哈希、自动化测试、真实结果CSV和图表 |
+| Data governance | Raw data normalization, field schema, quality checks, fixed stratified splits, and file hash verification |
+| Feature engineering and exploration | 19 raw financial features, 6 derived features, and training-set exploration with charts |
+| Risk modeling | Logistic Regression, Random Forest, and HistGradientBoosting with saved models and sigmoid calibration for HGB and LR |
+| Model interpretation | Validation-set permutation importance and per-customer feature substitutions using training reference values |
+| Uncertainty and decisions | Split conformal prediction sets, four decision strategies (S0–S3), cost evaluation, and prespecified sensitivity analysis |
+| Counterfactual recourse | Budget-constrained search with CF0, CF1, and CF2, two-model checks, and E7/E8 evaluations on real samples |
+| Fairness auditing | Error rates, three decision rates, sample counts, and stability flags across sex, age, education, and marital-status groups |
+| Experiment reproducibility | Freeze records for models and policies, input and output hashes, automated tests, and published result tables and charts |
+| Streamlit application | Portfolio Overview, Customer Risk Assessment, Counterfactual Recourse, and Experiments and Fairness |
 
-后续集成内容包括 Streamlit 交互页面及端到端演示。
+## Quick Start
 
-## 快速运行
+Run the commands from the repository root. Use Python 3.11 and install both the frozen model dependencies and the application dependencies through `requirements.txt`.
 
-正式模型要求Python 3.11及`requirements.lock.txt`中的依赖版本。以下命令从仓库根目录运行，适用于Windows PowerShell：
+### Windows PowerShell
 
 ```powershell
 py -3.11 -m venv .venv311
-./.venv311/Scripts/python.exe -m pip install -r requirements.lock.txt
+./.venv311/Scripts/python.exe -m pip install -r requirements.txt
 ./.venv311/Scripts/python.exe -m pip check
-./.venv311/Scripts/python.exe -m scripts.member3_checkout
-./.venv311/Scripts/python.exe -m src.data --verify
-./.venv311/Scripts/python.exe -m scripts.member3_pipeline --stage verify
+./.venv311/Scripts/python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-Linux/macOS使用`python3.11 -m venv .venv311`创建环境，并将后续命令中的`./.venv311/Scripts/python.exe`替换为`./.venv311/bin/python`。
+### macOS and Linux
 
-仓库已包含固定数据划分、冻结模型、共形配置和实验结果，读取与验证无需重新划分或训练。`member3_checkout`用于兼容已有检出中的换行差异，仅在转换后的字节与原冻结哈希完全匹配时恢复换行。
-
-运行测试：
-
-```powershell
-./.venv311/Scripts/python.exe -m pytest -q
+```bash
+python3.11 -m venv .venv311
+./.venv311/bin/python -m pip install -r requirements.txt
+./.venv311/bin/python -m pip check
+./.venv311/bin/python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-模型环境与冻结规则见[模型接口说明](report/member2_integration_handoff.md)，校准与决策实验流程见[决策模块运行说明](docs/member3/README.md)。
+Open the local application once Streamlit starts. It reads the repository's fixed splits, frozen models, conformal configuration, and published results. It can run offline after installation. [Open TrustCredit](http://127.0.0.1:8501)
 
-## 数据与使用约定
+## Application Walkthrough
 
-使用[UCI Default of Credit Card Clients数据集](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients)，共30,000名客户，来源为2005年中国台湾地区信用卡数据。金额单位为NT$，标签`y=1`表示次月违约，`y=0`表示未违约。
+1. In **Portfolio Overview**, switch among S0–S3 to see the selected strategy's decisions and total loss, alongside the comparison of all four strategies.
+2. In **Customer Risk Assessment**, select a Validation customer to see the default probability, conformal set, S3 decision, risk factors, and original account history. Expand the simulation controls to adjust the latest bill and payment and recompute the assessment.
+3. Open **Counterfactual Recourse** from the assessment page to use the selected customer's original record. Choose CF0, CF1, or CF2 and generate plans. Each result shows before-and-after probabilities, decisions, budget use, and the financial adjustments.
+4. In **Experiments and Fairness**, view the published test results and switch among model curves, audit strategies, and groupings.
 
-| 数据子集 | 样本数 | 用途 |
+Validation customer 1 illustrates a High risk decision and customer 28 illustrates a Routine decision. For customer 374, CF2 with an NT$ 11,493 budget returns a first plan costing NT$ 1,149. The HGB default probability changes from 18.51% to 13.59%, and the S3 decision moves from Review to Routine. Set the budget to 0 to see the no-plan message.
+
+Run the following checks in the virtual environment. If an older checkout has line-ending differences in the frozen policy files, run `python -m scripts.member3_checkout` to restore the bytes that match the recorded hashes.
+
+```bash
+python -m src.data --verify
+python -m scripts.member3_pipeline --stage verify
+python -m pytest -q
+```
+
+## Data Preparation and Experiment Reproduction
+
+- Download and prepare the data with `python -m src.data --prepare`. For a local copy of the source workbook, add `--source "data/raw/default of credit card clients.xls"`.
+- To train a fresh model in an isolated checkout, prepare the fixed splits and frozen dependencies and use empty artifact output paths. Run `python -m src.train --stage development` to train, calibrate, and freeze the models. Once the model is frozen, run `python -m src.train --stage final-test` for the final evaluation. [Model integration and freeze instructions](report/member2_integration_handoff.md)
+- Freeze the decision policy before evaluation. [Decision experiment workflow](docs/member3/README.md)
+- To reproduce a small recourse experiment in its own output directory, run `python -m scripts.member4_experiments --split validation --limit 8 --output results/member4_validation`.
+
+## Data and Conventions
+
+The dataset contains records from 30,000 credit card clients in Taiwan in 2005. Amounts are in NT$. The label `y=1` indicates default in the following month and `y=0` indicates no default. [UCI Default of Credit Card Clients dataset](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients)
+
+| Split | Customers | Purpose |
 |---|---:|---|
-| Train | 18,000 | 模型训练与交叉验证 |
-| Prob-Cal | 3,000 | 概率校准 |
-| Conf-Cal | 3,000 | 共形预测校准 |
-| Validation | 3,000 | 开发阶段检查与对照分析 |
-| Test | 3,000 | 冻结后的最终评价 |
+| Train | 18,000 | Model training and cross-validation |
+| Prob-Cal | 3,000 | Probability calibration |
+| Conf-Cal | 3,000 | Conformal calibration |
+| Validation | 3,000 | Development checks and comparisons |
+| Test | 3,000 | Final evaluation after freezing |
 
-划分采用固定随机种子42并按标签分层，样本ID不跨子集。`data/processed/split_manifest.json`记录数据文件哈希；后续模块沿用已有划分。Test不用于训练或选择主要参数。
+The shared splits use random seed 42 and stratify by label. Each customer ID belongs to one split. The split manifest at `data/processed/split_manifest.json` records the data file hashes. The Test split is reserved for evaluation after the main settings are frozen.
 
-原始字段保留ID、人口属性和标签。模型特征由统一特征函数提取，默认排除ID、y、SEX、AGE、EDUCATION、MARRIAGE。负账单与负还款状态编码保留原含义，不直接当作异常删除。衍生比值允许超过1，`payment_bill_proxy`属于历史行为代理指标。
+Raw records retain IDs, demographics, and outcome labels. By default, the shared feature builder excludes `ID`, `y`, `SEX`, `AGE`, `EDUCATION`, and `MARRIAGE` from model inputs. Negative bills and negative payment-status codes retain their original meaning. Derived ratios can exceed 1. The `payment_bill_proxy` is a proxy for historical payment behavior.
 
-字段定义见[数据字典](report/data_dictionary.md)和`data/schema.json`；再分发与转换说明见[NOTICE](NOTICE.md)。
+Field definitions are documented in `data/schema.json` and the data dictionary. The project notice describes redistribution and conversion. [Data dictionary](report/data_dictionary.md) · [Project notice](NOTICE.md)
 
-## 核心接口
+## Core Interfaces
 
-| 接口 | 用途 |
+| Interface | Purpose |
 |---|---|
-| `load_split(name)` | 加载统一原始字段与样本ID |
-| `build_features(X_raw)` | 提取金融字段并重算衍生特征，支持单条与批量 |
-| `predict_risk(X_raw, model_name="main")` | 返回一维违约概率；`main`为校准HGB，`lr`为校准LR |
-| `explain_customer(x_raw)` | 返回单客户参考值替换后的风险变化 |
-| `predict_set(probabilities, alpha=0.1)` | 返回二分类共形预测集合 |
-| `decide(probabilities, strategy="S3")` | 返回概率、预测集合与管理动作 |
-| `evaluate_policy(y_true, probabilities, strategy)` | 计算模拟损失、审核率及相关指标 |
-| `generate_recourse(x_raw, budget, method="CF2", top_k=3)` | 单客户预算搜索，返回按成本排序的可行方案 |
-| `audit_fairness(data, predictions)` | 按ID对齐逐客户结果并计算群体指标 |
+| `load_split(name)` | Load shared raw fields and customer IDs |
+| `build_features(X_raw)` | Extract financial inputs and recompute derived features for one record or a batch |
+| `predict_risk(X_raw, model_name="main")` | Return one-dimensional default probabilities from calibrated HGB (`main`) or calibrated LR (`lr`) |
+| `explain_customer(x_raw)` | Return one customer's risk changes after feature substitutions |
+| `predict_set(probabilities, alpha=0.1)` | Return conformal prediction sets for the two outcome classes |
+| `decide(probabilities, strategy="S3")` | Return probabilities, prediction sets, and decisions |
+| `evaluate_policy(y_true, probabilities, strategy)` | Compute simulated loss, review rates, and related metrics |
+| `generate_recourse(x_raw, budget, method="CF2", top_k=3)` | Search for a single customer's feasible plans and rank them by cost |
+| `audit_fairness(data, predictions)` | Match record-level results by ID and compute group metrics |
 
-调用示例：
+For example, assess five Validation customers with S3.
 
 ```python
 from src.data import load_split
@@ -89,47 +111,49 @@ result.insert(0, "ID", customers.ID.to_numpy())
 print(result)
 ```
 
-概率内部使用0至1，决策标签为`LOW_RISK`、`REVIEW`和`HIGH_RISK`。人工审核作为独立动作统计。公平性输入为每个`(ID, strategy)`恰好一行的完整评价集，包含`ID`、`strategy`、`probability`和`decision`；可直接使用`results/team_predictions_test.csv`。
+Probabilities use a 0–1 scale. Decision labels are `LOW_RISK`, `REVIEW`, and `HIGH_RISK`, with manual review counted as its own action. The fairness audit takes a complete evaluation set with exactly one row per `(ID, strategy)` and the columns `ID`, `strategy`, `probability`, and `decision`. The file `results/team_predictions_test.csv` provides these inputs.
 
-详细约定见[决策接口与指标说明](docs/member3/interface_contract.md)和[公平性审计方法](report/fairness_methodology.md)。
+The interface contract and audit methodology document the metrics in more detail. [Decision interface and metrics](docs/member3/interface_contract.md) · [Fairness audit methodology](report/fairness_methodology.md)
 
-## 实验结果与文档
+## Experiment Results and Documentation
 
-| 内容 | 主要文件 |
+| Results | Files |
 |---|---|
-| 数据质量与EDA | `results/data_quality.json`、`results/eda/`、`results/figures/` |
-| 模型对比与概率校准 | `results/model_metrics.csv`、`results/member2/`及模型评估图 |
-| 四种策略对照 | `results/decision_comparison.csv` |
-| 成本、覆盖率与审核误判敏感性 | `results/sensitivity_analysis.csv` |
-| 逐客户决策与正式公平性审计 | `results/team_predictions_test.csv`、`results/fairness_team_final.csv`、`results/fairness_team_final_gaps.csv` |
-| 冻结与运行记录 | `artifacts/member2_freeze.json`、`artifacts/member3_freeze.json`、`results/member3/` |
+| Data quality and exploration | `results/data_quality.json`, `results/eda/`, `results/figures/` |
+| Model comparison and calibration | `results/model_metrics.csv`, `results/member2/`, and model evaluation figures |
+| Four-strategy comparison | `results/decision_comparison.csv` |
+| Sensitivity to cost, coverage, and review errors | `results/sensitivity_analysis.csv` |
+| Per-customer decisions and final fairness audit | `results/team_predictions_test.csv`, `results/fairness_team_final.csv`, `results/fairness_team_final_gaps.csv` |
+| Recourse methods and budget comparison | `results/recourse_comparison.csv`, `results/recourse_customers.csv` |
+| Freeze and run records | `artifacts/member2_freeze.json`, `artifacts/member3_freeze.json`, `results/member3/` |
 
-报告入口：[数据与特征分析](report/member1_report.md)、[模型与解释实验](report/member2_report.md)、[不确定性与成本方法](report/member3_methods.md)、[决策与敏感性结果](report/member3_results.md)。对应答辩内容和图表索引保存在`report/`中。
+Research reports, presentation materials, and figure indexes are under `report/`. [Data and features](report/member1_report.md) · [Model and interpretation experiments](report/member2_report.md) · [Uncertainty and cost methods](report/member3_methods.md) · [Decision and sensitivity results](report/member3_results.md)
 
-正式决策结果标记为`team_final`。模拟演示、参考模型和参考Validation结果保留各自来源与目录，分析时应核对`source`及运行记录。复现实验应保留原记录，并遵循先校准和冻结、再评价Test的顺序。
+Official decision results carry the `team_final` label. Synthetic demos, reference model results, and reference Validation outputs retain their source labels and directories. Check the `source` column and run records when comparing outputs. Preserve prior run records and calibrate and freeze policies before a new test evaluation.
 
-成员 4 的实验命令、接口字段、真实演示客户和结果解读见[反事实优化报告](report/member4_report.md)。两张实验图和逐客户结果可供前端直接读取。
+The recourse report documents the experiment commands, response fields, real sample cases, and results. The two recourse charts and record-level results are available for the application. [Counterfactual recourse report](report/member4_report.md)
 
-## 项目结构
+## Project Structure
 
 ```text
 TrustCredit/
-├── data/                 原始数据、固定划分、schema与清单
-├── config/               预先指定的实验参数
-├── src/                  数据、特征、模型、解释、共形与决策模块
-├── scripts/              分析、实验、校验与报告生成入口
-├── artifacts/            冻结模型、共形配置及冻结记录
-├── results/              CSV、图表、逐客户结果与运行记录
-├── report/               研究章节、方法说明与答辩内容
-├── tests/                算法边界、数据完整性及接口测试
-├── pages/                交互页面预留目录
-└── notebooks/            探索分析预留目录
+├── app.py                Streamlit entry point and navigation
+├── data/                 Raw data, fixed splits, schema, and manifest
+├── config/               Prespecified experiment settings
+├── src/                  Data, model, decision, recourse, and application integration
+├── scripts/              Analysis, experiments, verification, and report generation
+├── artifacts/            Frozen models, conformal calibration, and freeze records
+├── results/              CSV files, figures, customer-level results, and run records
+├── report/               Research, methodology, and presentation materials
+├── tests/                Algorithm boundaries, data integrity, and application integration
+├── pages/                The four Streamlit pages
+└── notebooks/            Reserved for exploratory analysis
 ```
 
-## 结果解释与局限
+## Interpretation and Limitations
 
-金融损失以归一化成本点计算，不代表真实货币损失。默认成本为误放行5、误判高风险1、审核0.2；基础实验假设审核正确，敏感性分析采用5%与10%的对称审核误判情景。审核容量未纳入当前成本模型，自动决策准确率需要结合审核率解读。
+Simulated loss is measured in normalized cost points. A false negative costs 5 points, a false positive costs 1 point, and manual review costs 0.2 points. The base experiment assumes correct manual review, and sensitivity analyses evaluate symmetric review error rates of 5% and 10%. The cost model assumes unconstrained review capacity. Interpret automated accuracy alongside the review rate.
 
-共形预测在交换性等条件下提供边际覆盖保证，不表示单客户90%的正确率。历史数据、不同ID之间的重复金融画像、代理变量和小群体样本不足均影响结果解释；排除敏感属性不意味着模型不存在偏差。局部特征替换展示模型敏感性，不代表因果关系或现实信用改善承诺。
+Conformal prediction gives marginal coverage under assumptions such as exchangeability. Historical data, duplicate financial profiles across IDs, proxy variables, and small groups limit what the results can establish. Bias can persist when sensitive attributes are excluded. Local feature substitutions measure model sensitivity. Causal effects and real-world credit improvements require separate evidence.
 
-方法参考：[共形预测入门](https://arxiv.org/abs/2107.07511)、[概率校准技术文档](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html)。
+Method references include the introductory guide to conformal prediction and the probability calibration documentation. [Conformal prediction primer](https://arxiv.org/abs/2107.07511) · [Probability calibration documentation](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html)
