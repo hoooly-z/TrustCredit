@@ -1,0 +1,25 @@
+{
+  "split": "test",
+  "eligible": 1153,
+  "sample_size": 300,
+  "seed": 42,
+  "ratios": [
+    0.1,
+    0.25,
+    0.5
+  ],
+  "grid_intervals": 10,
+  "currency_step_NTD": 1,
+  "lambda": 1,
+  "threshold_main": 0.16666666666666666,
+  "threshold_lr": 0.16666666666666666,
+  "top_k": 3,
+  "numeric_threads": 1,
+  "sha256": {
+    "src/recourse.py": "52ab13804c5832b4f1e9a45939740fdc9a5f631806886dc9106a83040ea53958",
+    "scripts/member4_experiments.py": "c6cc51c9362df6b3cea4f60b364caee7c35dc05732f2e9b58e1434ee11b394bd",
+    "artifacts/member2_freeze.json": "2e1b16797557524d47aa39fb4ea0500e27ac468f7ab0708b600984043237b8c7",
+    "artifacts/member3_freeze.json": "38d9c37b360bd05c5a38611a11714ebf00e69f6145d5f528ac208f5000408679",
+    "data/processed/test.csv": "0d2c1e0ec6b019fd69937ec5e7fecb82dced5b5817342b7513da379b9470493a"
+  }
+}
