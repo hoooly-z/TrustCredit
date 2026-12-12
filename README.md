@@ -11,10 +11,11 @@ TrustCredit是一个金融科技课程项目，基于历史信用卡客户数据
 | 风险建模 | Logistic Regression、Random Forest、HistGradientBoosting；核心HGB与LR的Sigmoid概率校准及模型持久化 |
 | 模型解释 | Validation上的Permutation Importance，以及基于训练集参考值的单客户特征替换分析 |
 | 不确定性与决策 | Split Conformal预测集合、S0至S3四种策略、成本评价及预设敏感性分析 |
+| 反事实风险改善 | CF0、CF1、CF2 预算约束搜索，双模型检查及 E7/E8 真实样本实验 |
 | 公平性审计 | 性别、年龄、学历和婚姻群体的错误率、三类决策率、支持人数与统计稳定性标记 |
 | 实验复现 | 模型与策略冻结记录、输入输出哈希、自动化测试、真实结果CSV和图表 |
 
-后续集成内容包括预算约束反事实搜索、Streamlit交互页面及端到端演示。
+后续集成内容包括 Streamlit 交互页面及端到端演示。
 
 ## 快速运行
 
@@ -70,6 +71,7 @@ Linux/macOS使用`python3.11 -m venv .venv311`创建环境，并将后续命令�
 | `predict_set(probabilities, alpha=0.1)` | 返回二分类共形预测集合 |
 | `decide(probabilities, strategy="S3")` | 返回概率、预测集合与管理动作 |
 | `evaluate_policy(y_true, probabilities, strategy)` | 计算模拟损失、审核率及相关指标 |
+| `generate_recourse(x_raw, budget, method="CF2", top_k=3)` | 单客户预算搜索，返回按成本排序的可行方案 |
 | `audit_fairness(data, predictions)` | 按ID对齐逐客户结果并计算群体指标 |
 
 调用示例：
@@ -105,6 +107,8 @@ print(result)
 报告入口：[数据与特征分析](report/member1_report.md)、[模型与解释实验](report/member2_report.md)、[不确定性与成本方法](report/member3_methods.md)、[决策与敏感性结果](report/member3_results.md)。对应答辩内容和图表索引保存在`report/`中。
 
 正式决策结果标记为`team_final`。模拟演示、参考模型和参考Validation结果保留各自来源与目录，分析时应核对`source`及运行记录。复现实验应保留原记录，并遵循先校准和冻结、再评价Test的顺序。
+
+成员 4 的实验命令、接口字段、真实演示客户和结果解读见[反事实优化报告](report/member4_report.md)。两张实验图和逐客户结果可供前端直接读取。
 
 ## 项目结构
 
