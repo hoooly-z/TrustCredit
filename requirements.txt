@@ -1,10 +1,4 @@
-# Tested with Python 3.11. Full exact environment: requirements.lock.txt
-pandas==3.1.2
-numpy==2.4.6
-scipy==1.17.1
-scikit-learn==1.9.1
-matplotlib==3.11.2
-xlrd==2.0.2
-joblib==1.6.0
-threadpoolctl==3.8.0
-pytest==9.2.0
+# Python 3.11. The model verifier checks the original lockfile byte for byte.
+-r requirements.lock.txt
+streamlit==1.68.0
+plotly==7.2.0
